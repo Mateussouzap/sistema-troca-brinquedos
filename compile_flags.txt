@@ -1,0 +1,7 @@
+-isystem
+libe
+-Isrc/dados
+-Isrc/negocios
+-Isrc/interface
+-isystem
+/opt/homebrew/include
