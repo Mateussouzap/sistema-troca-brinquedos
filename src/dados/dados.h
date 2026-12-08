@@ -18,7 +18,7 @@ typedef struct Brinquedo {
     char condicao[50];
     char descricao[150];
     situacaoBrinquedo situacao;
-    int matriz_brinquedo[LINHAS][COLUNAS];
+    int matriz_disponibilidade_b[3][7];
 } brinquedo;
 
 typedef struct Pai {
@@ -27,6 +27,8 @@ typedef struct Pai {
     char telefone[20];
     int matriz_pai[LINHAS][COLUNAS];
 } pai;
+
+
 
 typedef enum {
     rascunho,
