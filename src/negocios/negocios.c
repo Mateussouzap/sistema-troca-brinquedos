@@ -68,8 +68,24 @@ void inicializarDisponibilidade(int matriz[LINHAS][COLUNAS]){
 
 }
 
+void inicializarProposta(brinquedo *b, pai *interessado, pai *doador, proposta *p){
 
-void verificarDisponibilidade(int matriz[LINHAS][COLUNAS], int matriz_2[LINHAS][COLUNAS]){
+    p->id_brinquedo = b->id_brinquedo;
+    p->id_pai_interessado = interessado->id_pai;
+    p->id_pai_doador = doador->id_pai;
+    p->situacao = rascunho;
+    p->devolucao_data[0] = '\0';
+    p->retirada_data[0] = '\0';
+    p->devolucao_endereco[0] = '\0';
+    p->retirada_endereco[0] = '\0';
+    p->turno_devolucao = indefinido;
+    p->turno_retirada = indefinido;
+    p->id_proposta = -1;
+
+}
+
+
+int verificarDisponibilidade(int matriz[LINHAS][COLUNAS], int matriz_2[LINHAS][COLUNAS]){
     
     int contador=0;
     printf("\nPeriodos disponiveis:");
@@ -85,8 +101,10 @@ void verificarDisponibilidade(int matriz[LINHAS][COLUNAS], int matriz_2[LINHAS][
     }
     if (contador==0){
         printf("\nNao ha periodos compativeis.");
+        return 1;
+        ;
     }
-
+    return 0;
 }
 
 void bloquearPeriodo(int matriz[LINHAS][COLUNAS], int turno, int dia){
@@ -119,7 +137,7 @@ void liberarPeriodo(int matriz[LINHAS][COLUNAS], int turno, int dia){
 
 }
 
-/*int solicitarEmprestimo(brinquedo *b, pai *interessado, pai *doador, proposta *p){
+int solicitarEmprestimo(brinquedo *b, pai *interessado, pai *doador, proposta *p){
 
     int tmp_matriz[LINHAS][COLUNAS];
 
@@ -137,46 +155,44 @@ void liberarPeriodo(int matriz[LINHAS][COLUNAS], int turno, int dia){
         return 6; // Erro: Incapaz de solicitar o próprio brinquedo.
     } else {
 
-        p->id_brinquedo = b->id_brinquedo;
-        p->id_pai_interessado = interessado->id_pai;
-        p->id_pai_doador = doador->id_pai;
-
+        inicializarProposta(b, interessado, doador, p);
         inicializarDisponibilidade(tmp_matriz);
-        memcpy(tmp_matriz, b->matriz_brinquedo, sizeof(b->matriz_brinquedo));
-        verificarDisponibilidade(b->matriz_brinquedo, interessado->matriz_pai);
-        if (verificarDisponibilidade(b->matriz_brinquedo, interessado->matriz_pai) == 0) {
-            return 7; // Erro: Nenhum horário compatível encontrado.
-        } else {
-            return 0; // Sucesso: Solicitação de empréstimo válida.
-        }
-        
-        
-        
 
+        memcpy(tmp_matriz, b->matriz_disponibilidade_b, sizeof(b->matriz_disponibilidade_b));
+        
+        verificarDisponibilidade(b->matriz_disponibilidade_b, interessado->matriz_pai);
+        
+        if (verificarDisponibilidade(b->matriz_disponibilidade_b, interessado->matriz_pai)==1) {
+            return 7; // Erro: Nenhum horário compatível encontrado.
+        } 
+        
+        
     }
 
-    finalizarSolicitacao();
+    finalizarSolicitacao(p, b, interessado, doador);
+
+    return 0;
 
 } 
 
 int finalizarSolicitacao(proposta *p, brinquedo *b, pai *interessado, pai *doador){
-    
-    //verificação dados
     if (b == NULL || b->id_brinquedo != p->id_brinquedo) {
-        return 1; // Erro: Brinquedo inválido ou não corresponde à proposta.
+        return 1; //Erro: Brinquedo inválido ou não corresponde à proposta.
     } else if (interessado == NULL || interessado->id_pai != p->id_pai_interessado) {
-        return 2; // Erro: Pai interessado inválido ou não corresponde à proposta.
+        return 2; //Erro: Pai interessado inválido ou não corresponde à proposta.
     } else if (doador == NULL || doador->id_pai != p->id_pai_doador) {
-        return 3; // Erro: Pai doador inválido ou não corresponde à proposta.
+        return 3; //Erro: Pai doador inválido ou não corresponde à proposta.
     } else if (b->id_pai_dono == interessado->id_pai) {
-        return 6; // Erro: Incapaz de solicitar o próprio brinquedo.
+        return 6; //Erro: Incapaz de solicitar o próprio brinquedo.
+    } else if (p == NULL) {
+        return 7; //Erro: ID da proposta inváldo.
     } else if (p->situacao == rascunho){
         p->situacao = pendente;
+        return 0;
     } else if (b->situacao == disponivel) {
         b->situacao = negociacao;   
-    } else if ({
-        return 0; // Sucesso: Solicitação finalizada com sucesso.
+        return 0;
+    }  else {
+        return 0; //Sucesso: Solicitação finalizada com sucesso.
     }
-
-} */
-
+}

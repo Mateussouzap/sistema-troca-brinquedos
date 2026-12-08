@@ -57,7 +57,6 @@ typedef struct Proposta {
     char retirada_endereco[100];
     char devolucao_endereco[100];
     situacaoProposta situacao;
-    int id_proposta_mae;
 } proposta;
 
 typedef enum {

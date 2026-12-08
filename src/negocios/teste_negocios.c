@@ -70,4 +70,77 @@ int main(){
     
     verificarDisponibilidade(matriz_1, matriz_2);
 
+    
+    // pais
+    pai doador = {
+    .id_pai = 1,
+    .matriz_pai = {
+        {0, 1, 1, 0, 1, 0, 0},
+        {0, 1, 0, 1, 1, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0}
+        }
+    } ;
+
+    pai interessado = {
+        .id_pai = 2,
+        .matriz_pai = {
+            {0, 1, 0, 0, 1, 0, 0},
+            {0, 0, 1, 1, 1, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0}
+        }
+    };
+
+    pai interessado2 = {
+        .id_pai = 3,
+        .matriz_pai = {
+            {0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0},
+            {1, 1, 1, 1, 1, 1, 1}
+        }
+    };
+
+    //brinquedo
+    brinquedo b1 = {
+    .id_brinquedo = 1,
+    .id_pai_dono = 1,
+    .situacao = disponivel,
+    .matriz_disponibilidade_b = {
+        {0, 1, 1, 0, 1, 0, 0},
+        {0, 1, 1, 1, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0}
+        }
+    };
+
+    brinquedo b2 = {
+        .id_brinquedo = 2,
+        .id_pai_dono = 1,
+        .situacao = negociacao,
+        .matriz_disponibilidade_b = {
+            {1, 1, 1, 1, 1, 1, 1},
+            {1, 1, 1, 1, 1, 1, 1},
+            {1, 1, 1, 1, 1, 1, 1}
+        }
+    };
+
+    brinquedo b3 = {
+        .id_brinquedo = 3,
+        .id_pai_dono = 3,
+        .situacao = disponivel,
+        .matriz_disponibilidade_b = {
+            {1, 1, 1, 1, 1, 1, 1},
+            {1, 1, 1, 1, 1, 1, 1},
+            {1, 1, 1, 1, 1, 1, 1}
+        }
+    };
+
+    //propostas
+    proposta p1 = {0};
+    proposta p2 = {0};
+    proposta p3 = {0};
+
+    int matriz_resultado[3][7] = {0};
+    int resultado;
+
+    solicitarEmprestimo(&b1, &p1, &p2, &p1);
+
 }
