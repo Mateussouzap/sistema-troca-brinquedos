@@ -17,4 +17,9 @@ int solicitarEmprestimo(brinquedo *b, pai *interessado, pai *doador, proposta *p
 int finalizarSolicitacao(proposta *p, brinquedo *b, pai *interessado, pai *doador);
 
 void inicializarProposta(brinquedo *b, pai *interessado, pai *doador, proposta *p);
+
+void atualizarMatrizBrinquedo(int *matriz_brinquedo[LINHAS][COLUNAS], int *matriz_dono[LINHAS][COLUNAS]);
+
+void inicializarBrinquedo(brinquedo *b, pai *doador);
+
 #endif

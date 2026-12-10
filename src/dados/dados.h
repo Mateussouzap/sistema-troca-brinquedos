@@ -50,10 +50,10 @@ typedef struct Proposta {
     int id_brinquedo;
     int id_pai_interessado;
     int id_pai_doador;
-    char retirada_data[11];
+    char retirada_data[17];
     turno turno_retirada;
     turno turno_devolucao;
-    char devolucao_data[11];
+    char devolucao_data[17];
     char retirada_endereco[100];
     char devolucao_endereco[100];
     situacaoProposta situacao;
