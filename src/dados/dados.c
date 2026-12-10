@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "dados.h"
-
+#include <string.h>
 
 
 brinquedo *alocarVetorBrinquedos(int capacidade_inicial) {
