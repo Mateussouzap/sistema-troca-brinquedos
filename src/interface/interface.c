@@ -13,6 +13,7 @@
 
 void executarInterface(void){
     
+    char busca[50] = "";
     char nome[50] = "";
     char link_fotos[100] = "";
     char condicao[50] = "";
@@ -38,6 +39,8 @@ void executarInterface(void){
     {170, 60, 150, 30},
     {320, 60, 150, 30},
     {470, 60, 150, 30}};
+
+    Rectangle caixabusca = {90, 50, 250 , 30};
     bool clickcaixa = false; 
     while (!WindowShouldClose()) {
         BeginDrawing();
@@ -108,8 +111,23 @@ void executarInterface(void){
             }
     }
         else if(tela == telalistagem){
+            GuiLabel((Rectangle){20, 20, 200, 24}, "Brinquedos cadastrados");
+            GuiLabel((Rectangle){20, 50, 70, 30}, "Buscar:");
+
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+                !CheckCollisionPointRec(GetMousePosition(), caixabusca))
+                caixaAtiva = 0;
+
+            if (GuiTextBox(caixabusca, busca, 50, caixaAtiva == 5)) {
+                caixaAtiva = 5;
+}
             for(int i=0;i<quantidade;i++){
-                GuiLabel((Rectangle){20, 60 + i * 30,400,24},TextFormat("%d - %s",brinquedos[i].id_brinquedo, brinquedos[i].nome));
+                const char* situacaoat;
+                if(brinquedos[i].situacao == 0) situacaoat = "disponivel";
+                else if(brinquedos[i].situacao == 1) situacaoat = "negociacao";
+                else if(brinquedos[i].situacao == 2) situacaoat = "emprestado";
+                else situacaoat = "desconhecida";
+                GuiLabel((Rectangle){20, 100 + i * 30,400,24},TextFormat("%d - %s - %s",brinquedos[i].id_brinquedo, brinquedos[i].nome,situacaoat));
             }
             
             if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
