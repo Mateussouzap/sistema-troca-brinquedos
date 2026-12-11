@@ -3,11 +3,10 @@
 #include "raygui.h"
 #include <stdio.h>
 #include "dados.h"
+#include<string.h>
 void executarInterface(void){
-    InitWindow(800, 450, "Teste");
-    SetTargetFPS(60);
     char nome[50] = "";
-    char link_fotos[50] = "";
+    char link_fotos[100] = "";
     char condicao[50] = "";
     char descricao[150] = "";
     int caixaAtiva = 0;
@@ -20,6 +19,11 @@ void executarInterface(void){
         printf("Erro na alocação");
         return;
     }
+
+    InitWindow(800, 450, "Teste");
+    SetTargetFPS(60);
+    
+    
     Rectangle caixas[4] = {
     {20, 60, 150, 30},
     {170, 60, 150, 30},
@@ -29,7 +33,11 @@ void executarInterface(void){
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        GuiLabel((Rectangle){20, 20, 200, 24}, "Ola raygui");
+        GuiLabel((Rectangle){20, 20, 200, 24}, "Cadastro de Brinquedos");
+        GuiLabel((Rectangle){20, 40, 150, 20}, "Nome");
+        GuiLabel((Rectangle){170, 40, 150, 20}, "Link das fotos");
+        GuiLabel((Rectangle){320, 40, 150, 20}, "Condicao");
+        GuiLabel((Rectangle){470, 40, 150, 20}, "Descricao");
         clickcaixa = false;
         for (int i=0;i<4;i++){
             if (CheckCollisionPointRec(GetMousePosition(),caixas[i]))
@@ -64,10 +72,18 @@ void executarInterface(void){
             strcpy(novo.condicao, condicao);
             strcpy(novo.descricao, descricao);
             cadastrarBrinquedo(&brinquedos, &quantidade, &capacidade, novo);
-            if (quantidadecheck < quantidade) proximoId++;
+            memset(nome, 0,sizeof(nome));
+            memset(link_fotos, 0,sizeof(link_fotos));
+            memset(condicao, 0,sizeof(condicao));
+            memset(descricao, 0,sizeof(descricao));
+
+            if (quantidadecheck < quantidade) proximoId++;  
         }
+        
         EndDrawing();
     }
+
+    desalocarVetorBrinquedos(brinquedos);
 
     CloseWindow();
 }
