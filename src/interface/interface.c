@@ -121,13 +121,17 @@ void executarInterface(void){
             if (GuiTextBox(caixabusca, busca, 50, caixaAtiva == 5)) {
                 caixaAtiva = 5;
 }
-            for(int i=0;i<quantidade;i++){
+            int linha = 0;
+           for(int i=0;i<quantidade;i++){
                 const char* situacaoat;
                 if(brinquedos[i].situacao == 0) situacaoat = "disponivel";
                 else if(brinquedos[i].situacao == 1) situacaoat = "negociacao";
                 else if(brinquedos[i].situacao == 2) situacaoat = "emprestado";
                 else situacaoat = "desconhecida";
-                GuiLabel((Rectangle){20, 100 + i * 30,400,24},TextFormat("%d - %s - %s",brinquedos[i].id_brinquedo, brinquedos[i].nome,situacaoat));
+                if(strstr(brinquedos[i].nome,busca) != NULL || strstr(situacaoat,busca) != NULL){
+                    GuiLabel((Rectangle){20, 100 + linha * 30,400,24},TextFormat("%d - %s - %s",brinquedos[i].id_brinquedo, brinquedos[i].nome,situacaoat));
+                    linha++;
+                }
             }
             
             if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
