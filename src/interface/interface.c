@@ -4,32 +4,40 @@
 #include <stdio.h>
 #include "dados.h"
 #include<string.h>
-
+#include <time.h>
     typedef enum {
         telamenu,
         telacadastro,
-        telalistagem
+        telalistagem,
+        telahistorico
     } telaAtual;
 
 void executarInterface(void){
     
+    struct tm *tempo;
     char busca[50] = "";
     char nome[50] = "";
     char link_fotos[100] = "";
     char condicao[50] = "";
+    char data[11] = "";
     char descricao[150] = "";
     int caixaAtiva = 0;
-    int quantidade = 0,capacidade = 20,quantidadecheck;
-    int proximoId = 1;
+    int quantidade = 0,capacidade = 20,quantidadecheck, quantidadehistorico = 0, capacidadehistorico = 20,quantidadehistoricocheck;
+    int proximoIdbrinquedo = 1, proximoIdhistorico = 1;
     int idpaiatual = 1;
     telaAtual tela = telamenu;
     brinquedo * brinquedos = alocarVetorBrinquedos(capacidade);
-    
+
     if (brinquedos == NULL) {
         printf("Erro na alocação");
         return;
     }
-
+    historico * historicos = alocarVetorHistorico(capacidadehistorico);
+    if (historicos == NULL) {
+        printf("Erro na alocação");
+        desalocarVetorBrinquedos(brinquedos);
+        return;
+    }
     InitWindow(800, 450, "Sistemas de troca de brinquedos");
     SetTargetFPS(60);
     
@@ -54,7 +62,11 @@ void executarInterface(void){
             if (GuiButton((Rectangle){300, 190, 200, 40}, "Ver brinquedos")) {
             tela = telalistagem;
         }
-}
+            if (GuiButton((Rectangle){300, 250, 200, 40}, "Historico de brinquedos")) {
+            tela = telahistorico;
+        }
+        }
+
         
         
         else if(tela == telacadastro){          
@@ -86,24 +98,40 @@ void executarInterface(void){
 
             }
             
-            if (GuiButton((Rectangle){20, 90, 200, 30}, "Cadastrar")){
+            if ((GuiButton((Rectangle){20, 90, 200, 30}, "Cadastrar") && nome[0] != '\0' && link_fotos[0] != '\0' && condicao[0] != '\0' && descricao[0] != '\0')) {
+                historico novohist = {0};
                 brinquedo novo = {0};
+                time_t agora = time(NULL);
+                tempo = localtime(&agora);
+                strftime(data, sizeof(data), "%Y/%m/%d", tempo);
+                quantidadehistoricocheck = quantidadehistorico;
                 quantidadecheck = quantidade;
                 novo.situacao = disponivel;
-                novo.id_brinquedo = proximoId;
+                novo.id_brinquedo = proximoIdbrinquedo;
                 novo.id_pai_dono = idpaiatual;
                 strcpy(novo.nome, nome);
                 strcpy(novo.link_fotos, link_fotos);
                 strcpy(novo.condicao, condicao);
                 strcpy(novo.descricao, descricao);
                 cadastrarBrinquedo(&brinquedos, &quantidade, &capacidade, novo);
+                novohist.id_registro = proximoIdhistorico;
+                strcpy(novohist.data, data);
+                strcpy(novohist.tipo_evento, "Cadastro");
+                strcpy(novohist.descricao, "Cadastrou: ");
+                strcat(novohist.descricao, nome);
+
                 if (quantidadecheck < quantidade) {
-                    proximoId++;
+                    registrarHistorico(&historicos, &quantidadehistorico, &capacidadehistorico, novohist);
+                    proximoIdbrinquedo++;
                     memset(nome, 0,sizeof(nome));
                     memset(link_fotos, 0,sizeof(link_fotos));
                     memset(condicao, 0,sizeof(condicao));
                     memset(descricao, 0,sizeof(descricao));
+
                 }  
+                if (quantidadehistoricocheck < quantidadehistorico) {
+                    proximoIdhistorico++;
+                }
             }
             if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
                 tela = telamenu;
@@ -138,13 +166,24 @@ void executarInterface(void){
                 tela = telamenu;
         }
     }
-    EndDrawing();
+        else if(tela == telahistorico){
+            GuiLabel((Rectangle){20, 20, 200, 24}, "Historico de brinquedos");
+            if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
+                tela = telamenu;
+           }
+            for(int i=0;i<quantidadehistorico;i++){
+                GuiLabel((Rectangle){20, 100 + i * 30,400,24},TextFormat("%d - %s - %s - %s",historicos[i].id_registro,historicos[i].data,historicos[i].tipo_evento,historicos[i].descricao));
+            }
+    }
+EndDrawing();
+    }
     
 
     
 
     
-}
+
 desalocarVetorBrinquedos(brinquedos);
+desalocarVetorHistorico(historicos);
 CloseWindow();
 }
