@@ -4,6 +4,12 @@
 #define LINHAS 3
 #define COLUNAS 7
 
+#define ARQ_BRINQUEDOS "data/brinquedos.dat"
+#define ARQ_PAIS "data/pais.dat"
+#define ARQ_PROPOSTAS "data/propostas.dat"
+#define ARQ_EMPRESTIMOS "data/emprestimos.dat"
+#define ARQ_HISTORICO "data/historico.dat"
+
 typedef enum {
     disponivel,
     negociacao,
@@ -115,12 +121,6 @@ void desalocarVetorEmprestimos(emprestimo *vetor);
 historico *alocarVetorHistorico(int capacidade_inicial);
 void registrarHistorico(historico **vetor, int *quantidade, int *capacidade, historico novo);
 void desalocarVetorHistorico(historico *vetor);
-
-#define ARQ_BRINQUEDOS "data/brinquedos.dat"
-#define ARQ_PAIS "data/pais.dat"
-#define ARQ_PROPOSTAS "data/propostas.dat"
-#define ARQ_EMPRESTIMOS "data/emprestimos.dat"
-#define ARQ_HISTORICO "data/historico.dat"
 
 int salvarBrinquedos(const brinquedo *vetor, int quantidade, const char *caminho);
 int carregarBrinquedos(brinquedo **vetor, int *quantidade, int *capacidade, const char *caminho);
