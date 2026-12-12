@@ -97,7 +97,7 @@ void cadastrarPai(pai **vetor, int *quantidade, int *capacidade, pai novo);
 int buscarPaiPorId(const pai *vetor, int quantidade, int id_buscado);
 int removerPai(pai *vetor, int *quantidade, int id_remover);
 void desalocarVetorPais(pai *vetor);
-
+ 
 /* Proposta */
 proposta *alocarVetorPropostas(int capacidade_inicial);
 void cadastrarProposta(proposta **vetor, int *quantidade, int *capacidade, proposta novo);
@@ -115,5 +115,26 @@ void desalocarVetorEmprestimos(emprestimo *vetor);
 historico *alocarVetorHistorico(int capacidade_inicial);
 void registrarHistorico(historico **vetor, int *quantidade, int *capacidade, historico novo);
 void desalocarVetorHistorico(historico *vetor);
+
+#define ARQ_BRINQUEDOS "data/brinquedos.dat"
+#define ARQ_PAIS "data/pais.dat"
+#define ARQ_PROPOSTAS "data/propostas.dat"
+#define ARQ_EMPRESTIMOS "data/emprestimos.dat"
+#define ARQ_HISTORICO "data/historico.dat"
+
+int salvarBrinquedos(const brinquedo *vetor, int quantidade, const char *caminho);
+int carregarBrinquedos(brinquedo **vetor, int *quantidade, int *capacidade, const char *caminho);
+
+int salvarPais(const pai *vetor, int quantidade, const char *caminho);
+int carregarPais(pai **vetor, int *quantidade, int *capacidade, const char *caminho);
+
+int salvarPropostas(const proposta *vetor, int quantidade, const char *caminho);
+int carregarPropostas(proposta **vetor, int *quantidade, int *capacidade, const char *caminho);
+
+int salvarEmprestimos(const emprestimo *vetor, int quantidade, const char *caminho);
+int carregarEmprestimos(emprestimo **vetor, int *quantidade, int *capacidade, const char *caminho);
+
+int salvarHistorico(const historico *vetor, int quantidade, const char *caminho);
+int carregarHistorico(historico **vetor, int *quantidade, int *capacidade, const char *caminho);
 
 #endif
