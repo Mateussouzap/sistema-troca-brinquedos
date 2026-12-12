@@ -14,6 +14,8 @@
 
 void executarInterface(void){
     
+    int matriz[LINHAS][COLUNAS] = {0};
+    int yinicial = 190,alturacelula = 40,larguracelula = 80,xinicial = 120;
     struct tm *tempo;
     char busca[50] = "";
     char nome[50] = "";
@@ -109,6 +111,7 @@ void executarInterface(void){
                 novo.situacao = disponivel;
                 novo.id_brinquedo = proximoIdbrinquedo;
                 novo.id_pai_dono = idpaiatual;
+                memcpy(novo.matriz_brinquedo, matriz, sizeof(matriz));
                 strcpy(novo.nome, nome);
                 strcpy(novo.link_fotos, link_fotos);
                 strcpy(novo.condicao, condicao);
@@ -127,10 +130,19 @@ void executarInterface(void){
                     memset(link_fotos, 0,sizeof(link_fotos));
                     memset(condicao, 0,sizeof(condicao));
                     memset(descricao, 0,sizeof(descricao));
+                    memset(matriz, 0,sizeof(matriz));
 
                 }  
                 if (quantidadehistoricocheck < quantidadehistorico) {
                     proximoIdhistorico++;
+                }
+            }
+            for(int i=0;i<LINHAS;i++){
+                for(int j=0;j<COLUNAS;j++){
+                    if(GuiButton((Rectangle){xinicial + j * larguracelula, yinicial + i * alturacelula,larguracelula,alturacelula},TextFormat("%d",matriz[i][j]))){
+                        matriz[i][j] = !matriz[i][j];
+                           
+                    }
                 }
             }
             if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
