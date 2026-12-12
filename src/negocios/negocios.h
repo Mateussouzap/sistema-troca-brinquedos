@@ -36,4 +36,14 @@ int contraproposta(proposta *p, proposta nova, brinquedo *b, pai *interessado, p
 
 void inicializarEmprestimo(emprestimo *e, const proposta *p, const char *data_inicio);
 
+int efetivarEmprestimo(emprestimo *e, const proposta *p, brinquedo *b, const emprestimo *vetor, int quantidade, const char *data_inicio, int id_remetente);
+
+int finalizaEmprestimo(emprestimo *e, brinquedo *b, int id_remetente, const char *data_devolucao, const proposta *vetor_p, int quantidade_p, const emprestimo *vetor_e, int quantidade_e);
+
+void atualizarSituacaoBrinquedo(brinquedo *b, const proposta *vetor_p, int quantidade_p, const emprestimo *vetor_e, int quantidade_e);
+
+int calcularDiasAtraso(const char *data_prevista, const char *data_real);
+
+float calcularCobranca(int quantidade_dias);
+
 #endif

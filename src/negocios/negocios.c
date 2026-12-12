@@ -454,3 +454,185 @@ int contraproposta(proposta *p, proposta nova, brinquedo *b, pai *interessado, p
 
 }
 
+int efetivarEmprestimo(emprestimo *e, const proposta *p, brinquedo *b, const emprestimo *vetor, 
+    int quantidade, const char *data_inicio, int id_remetente){
+    
+    //validações
+
+    if (e==NULL){
+        return 1; // Erro: Empréstimo inválido.
+    }else 
+    if (p==NULL || p->situacao != aceita) {
+        return 2; // Erro: Proposta inválida.
+    } else
+    if (b == NULL || b->id_brinquedo != p->id_brinquedo) {
+        return 3; //Erro: Brinquedo inválido ou não corresponde à proposta.
+    } else 
+    if (b->situacao==emprestado){
+        return 4; // Erro: Brinquedo emprestado.
+    } else 
+    if (b->id_pai_dono!=p->id_pai_doador){
+        return 5; // Erro: Dono do brinquedo diferente do pai doador na proposta.
+    } else
+    if (obterDiaSemana(data_inicio) == -1){
+        return 6; // Erro: Data inválida.
+    } else 
+    if (id_remetente != b->id_pai_dono){
+        return 7; // Erro: Apenas o dono pode confirmar a entrega. 
+    } else 
+    if (strcmp(data_inicio, p->retirada_data) < 0 || strcmp(data_inicio, p->devolucao_data) > 0){
+        return 9; // Erro: Data de retirada real diferede da marcada.
+    }
+
+
+    for (int i = 0; i < quantidade; i++) {
+        if (vetor[i].id_proposta == p->id_proposta){
+            return 8; // Erro: Proposta já originou outro empréstimo.
+        }
+    }
+
+
+
+
+    b->situacao = emprestado;
+    inicializarEmprestimo(e, p, data_inicio);
+
+    return 0;
+}
+
+int finalizaEmprestimo(emprestimo *e, brinquedo *b, int id_remetente, const char *data_devolucao,
+    const proposta *vetor_p, int quantidade_p, const emprestimo *vetor_e, int quantidade_e){
+
+    int dias_atraso;
+
+
+    if (e==NULL || e->situacao != ativo){
+        return 1; // Erro: Empréstimo inválido.
+    } else
+    if (b == NULL || b->id_brinquedo != e->id_brinquedo) {
+        return 2; //Erro: Brinquedo inválido ou não corresponde ao empréstimo.
+    } else 
+    if (b->situacao!=emprestado){
+        return 3; // Erro: Brinquedo não está emprestado.
+    } else 
+    if (b->id_pai_dono !=e ->id_pai_dono){
+        return 4; // Erro: Dono do brinquedo diferente do pai doador no empréstimo.
+    } else 
+    if (id_remetente != b->id_pai_dono){
+        return 5; // Erro: Apenas o dono pode confirmar a devolução.
+    } else 
+    if (obterDiaSemana(data_devolucao) == -1){
+        return 6; // Erro: Data inválida.
+    } else
+    if (strcmp(data_devolucao, e->data_inicio) < 0){
+        return 9; // Erro: Data de devolução real anterior à de retirada.
+    }
+
+
+    strcpy(e->data_devolucao_real,data_devolucao);
+    dias_atraso = calcularDiasAtraso(e->data_devolucao_prevista, e->data_devolucao_real);
+    if (dias_atraso == -1) {
+        return -1;
+    } else {
+        e->valor_cobranca = calcularCobranca(dias_atraso);
+    }
+
+    e->dias_atraso = dias_atraso;
+    e->situacao = devolvido;
+    atualizarSituacaoBrinquedo(b, vetor_p, quantidade_p, vetor_e, quantidade_e);
+
+
+
+    return 0;
+}
+
+void atualizarSituacaoBrinquedo(brinquedo *b, const proposta *vetor_p, int quantidade_p, 
+    const emprestimo *vetor_e, int quantidade_e){
+
+
+    for (int i = 0; i < quantidade_e; i++) {
+
+        if (vetor_e[i].id_brinquedo == b->id_brinquedo && vetor_e[i].situacao == ativo){
+            
+            b->situacao = emprestado;
+            return;
+    
+        }
+    }
+
+    for (int i = 0; i < quantidade_p; i++) {
+
+        if (vetor_p[i].id_brinquedo == b->id_brinquedo && vetor_p[i].situacao == aceita && 
+            reservaEncerrada(vetor_p[i].id_proposta, vetor_e, quantidade_e) == 0) {
+
+            b->situacao = reservado;
+            return;
+
+        } 
+
+    }
+
+    for (int i = 0; i < quantidade_p; i++) {
+
+        if (vetor_p[i].id_brinquedo == b->id_brinquedo && vetor_p[i].situacao == pendente) {
+
+            b->situacao = negociacao;
+            return;
+
+        }
+    }
+
+    b->situacao = disponivel;
+
+}
+
+int calcularDiasAtraso(const char *data_prevista, const char *data_real) {
+
+    if (obterDiaSemana(data_prevista) == -1 ||
+        obterDiaSemana(data_real) == -1) {
+        return -1; 
+    }
+
+    if (strcmp(data_real, data_prevista) <= 0) {
+        return 0;
+    }
+
+    struct tm prevista = {0};
+    struct tm real = {0};
+
+    sscanf(data_prevista, "%d-%d-%d",
+           &prevista.tm_year, &prevista.tm_mon, &prevista.tm_mday);
+
+    sscanf(data_real, "%d-%d-%d",
+           &real.tm_year, &real.tm_mon, &real.tm_mday);
+
+    prevista.tm_year -= 1900;
+    prevista.tm_mon -= 1;
+
+    real.tm_year -= 1900;
+    real.tm_mon -= 1;
+
+    time_t tempo_previsto = mktime(&prevista);
+    time_t tempo_real = mktime(&real);
+
+    if (tempo_previsto == (time_t)-1 ||
+        tempo_real == (time_t)-1) {
+        return -1;
+    }
+
+    return (int)(difftime(tempo_real, tempo_previsto) / 86400);
+}
+
+float calcularCobranca(int quantidade_dias) {
+    
+    const float valor_multa = 5.0f;
+
+    if (quantidade_dias >= 0){
+        return quantidade_dias*valor_multa;
+    } else {
+        return -1;
+    }
+
+}
+
+
