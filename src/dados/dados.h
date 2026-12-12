@@ -13,7 +13,8 @@
 typedef enum {
     disponivel,
     negociacao,
-    emprestado
+    emprestado,
+    reservado,
 } situacaoBrinquedo;
 
 typedef struct Brinquedo {
@@ -24,7 +25,7 @@ typedef struct Brinquedo {
     char condicao[50];
     char descricao[150];
     situacaoBrinquedo situacao;
-    int matriz_brinquedo[LINHAS][COLUNAS];
+    int matriz_disponibilidade_b[3][7];
 } brinquedo;
 
 typedef struct Pai {
@@ -34,12 +35,14 @@ typedef struct Pai {
     int matriz_pai[LINHAS][COLUNAS];
 } pai;
 
+
+
 typedef enum {
     rascunho,
     pendente,
     aceita,
     recusada,
-    cancelada
+    cancelada, 
 } situacaoProposta;
 
 typedef enum {
@@ -54,14 +57,14 @@ typedef struct Proposta {
     int id_brinquedo;
     int id_pai_interessado;
     int id_pai_doador;
-    char retirada_data[11];
+    char retirada_data[17];
     turno turno_retirada;
     turno turno_devolucao;
-    char devolucao_data[11];
+    char devolucao_data[17];
     char retirada_endereco[100];
     char devolucao_endereco[100];
     situacaoProposta situacao;
-    int id_proposta_mae;
+    int id_ultimo_remetente;
 } proposta;
 
 typedef enum {
