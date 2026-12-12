@@ -7,7 +7,8 @@
 typedef enum {
     disponivel,
     negociacao,
-    emprestado
+    emprestado,
+    reservado,
 } situacaoBrinquedo;
 
 typedef struct Brinquedo {
@@ -35,7 +36,7 @@ typedef enum {
     pendente,
     aceita,
     recusada,
-    cancelada
+    cancelada, 
 } situacaoProposta;
 
 typedef enum {
@@ -57,6 +58,7 @@ typedef struct Proposta {
     char retirada_endereco[100];
     char devolucao_endereco[100];
     situacaoProposta situacao;
+    int id_ultimo_remetente;
 } proposta;
 
 typedef enum {
