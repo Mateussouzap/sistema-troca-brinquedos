@@ -3,6 +3,6 @@
 
 int main(void){
     executarInterface();
-    return 0;x
+    return 0;
 }
 

@@ -16,6 +16,7 @@
 void executarInterface(void){
     
     
+    
     int matriz[LINHAS][COLUNAS] = {0};
     int yinicial = 190,alturacelula = 40,larguracelula = 80,xinicial = 120;
     struct tm *tempo;
@@ -26,8 +27,8 @@ void executarInterface(void){
     char data[11] = "";
     char descricao[150] = "";
     int caixaAtiva = 0;
-    int quantidade = 0,capacidade = 20,quantidadecheck, quantidadehistorico = 0, capacidadehistorico = 20,quantidadehistoricocheck;
-    int proximoIdbrinquedo = 1, proximoIdhistorico = 1;
+    int quantidade = 0,capacidade = 20,quantidadecheck, quantidadehistorico = 0, capacidadehistorico = 20,quantidadehistoricocheck,quantidadeemprestimos = 0, capacidadeemprestimos = 20,quantidadeemprestimoscheck,quantidadepropostas = 0, capacidadepropostas = 20,quantidadepropostascheck;
+    int proximoidbrinquedo = 1, proximoidhistorico = 1, proximoidemprestimo = 1, proximoidproposta = 1;
     int idpaiatual = 1;
     int quantidadepais = 0, capacidadepais = 10;
     
@@ -52,11 +53,59 @@ void executarInterface(void){
             desalocarVetorHistorico(historicos);
             return;
         }
+    proposta *propostas = alocarVetorPropostas(capacidadepropostas);
+        if (propostas == NULL) {
+            printf("Erro na alocacao das propostas\n");
+            desalocarVetorBrinquedos(brinquedos);
+            desalocarVetorHistorico(historicos);
+            desalocarVetorPais(pais);
+            return;
+        }
+    emprestimo *emprestimos = alocarVetorEmprestimos(capacidadeemprestimos);
+        if (emprestimos == NULL) {
+            printf("Erro na alocacao dos emprestimos\n");
+            desalocarVetorBrinquedos(brinquedos);
+            desalocarVetorHistorico(historicos);
+            desalocarVetorPais(pais);
+            desalocarVetorPropostas(propostas);
+            return;
+        }
 
     int brinquedopadrao = carregarBrinquedos(&brinquedos, &quantidade, &capacidade, ARQ_BRINQUEDOS);
     int historicopadrao = carregarHistorico(&historicos, &quantidadehistorico, &capacidadehistorico, ARQ_HISTORICO);
     int paispadrao = carregarPais(&pais, &quantidadepais, &capacidadepais, ARQ_PAIS);
-    printf("carregamento -> brinq:%d | hist:%d\n", brinquedopadrao, historicopadrao);
+    int propostaspadrao = carregarPropostas(&propostas, &quantidadepropostas, &capacidadepropostas, ARQ_PROPOSTAS);
+    int emprestimospadrao = carregarEmprestimos(&emprestimos, &quantidadeemprestimos, &capacidadeemprestimos, ARQ_EMPRESTIMOS);
+    
+    int maior = 0;
+    for (int i = 0; i < quantidade; i++) {
+        if (brinquedos[i].id_brinquedo > maior) {
+        maior = brinquedos[i].id_brinquedo;
+        }
+    }
+    proximoidbrinquedo = maior + 1;
+    int maiorhistorico = 0;
+    for (int i = 0; i < quantidadehistorico; i++) {
+        if (historicos[i].id_registro > maiorhistorico) {
+            maiorhistorico = historicos[i].id_registro;
+        }
+    }
+    proximoidhistorico = maiorhistorico + 1;
+    int maioremprestimo = 0;
+    for (int i = 0; i < quantidadeemprestimos; i++) {
+        if (emprestimos[i].id_emprestimo > maioremprestimo) {
+            maioremprestimo = emprestimos[i].id_emprestimo;
+        }
+    }
+    proximoidemprestimo = maioremprestimo + 1;
+    int maiorproposta = 0;
+    for (int i = 0; i < quantidadepropostas; i++) {
+        if (propostas[i].id_proposta > maiorproposta) {
+            maiorproposta = propostas[i].id_proposta;
+        }
+    }
+    proximoidproposta = maiorproposta + 1;
+
     InitWindow(800, 450, "Sistemas de troca de brinquedos");
     SetTargetFPS(60);
     
@@ -149,7 +198,7 @@ void executarInterface(void){
                 quantidadehistoricocheck = quantidadehistorico;
                 quantidadecheck = quantidade;
                 novo.situacao = disponivel;
-                novo.id_brinquedo = proximoIdbrinquedo;
+                novo.id_brinquedo = proximoidbrinquedo;
                 novo.id_pai_dono = idpaiatual;
                 memcpy(novo.matriz_brinquedo, matriz, sizeof(matriz));
                 strcpy(novo.nome, nome);
@@ -157,7 +206,7 @@ void executarInterface(void){
                 strcpy(novo.condicao, condicao);
                 strcpy(novo.descricao, descricao);
                 cadastrarBrinquedo(&brinquedos, &quantidade, &capacidade, novo);
-                novohist.id_registro = proximoIdhistorico;
+                novohist.id_registro = proximoidhistorico;
                 strcpy(novohist.data, data);
                 strcpy(novohist.tipo_evento, "Cadastro");
                 strcpy(novohist.descricao, "Cadastrou: ");
@@ -165,7 +214,7 @@ void executarInterface(void){
 
                 if (quantidadecheck < quantidade) {
                     registrarHistorico(&historicos, &quantidadehistorico, &capacidadehistorico, novohist);
-                    proximoIdbrinquedo++;
+                    proximoidbrinquedo++;
                     memset(nome, 0,sizeof(nome));
                     memset(link_fotos, 0,sizeof(link_fotos));
                     memset(condicao, 0,sizeof(condicao));
@@ -174,7 +223,7 @@ void executarInterface(void){
 
                 }  
                 if (quantidadehistoricocheck < quantidadehistorico) {
-                    proximoIdhistorico++;
+                    proximoidhistorico++;
                 }
             }
             for(int i=0;i<LINHAS;i++){
@@ -235,8 +284,11 @@ EndDrawing();
 
 salvarBrinquedos(brinquedos, quantidade, ARQ_BRINQUEDOS);
 salvarHistorico(historicos, quantidadehistorico, ARQ_HISTORICO);
-
-
+salvarEmprestimos(emprestimos, quantidadeemprestimos, ARQ_EMPRESTIMOS);
+salvarPropostas(propostas, quantidadepropostas, ARQ_PROPOSTAS);
+salvarPais(pais, quantidadepais, ARQ_PAIS);
+desalocarVetorEmprestimos(emprestimos);
+desalocarVetorPropostas(propostas);
 desalocarVetorPais(pais);
 desalocarVetorBrinquedos(brinquedos);
 desalocarVetorHistorico(historicos);
