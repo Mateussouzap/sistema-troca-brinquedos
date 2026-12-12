@@ -9,10 +9,12 @@
         telamenu,
         telacadastro,
         telalistagem,
-        telahistorico
+        telahistorico,
+        telalogin
     } telaAtual;
 
 void executarInterface(void){
+    
     
     int matriz[LINHAS][COLUNAS] = {0};
     int yinicial = 190,alturacelula = 40,larguracelula = 80,xinicial = 120;
@@ -27,7 +29,10 @@ void executarInterface(void){
     int quantidade = 0,capacidade = 20,quantidadecheck, quantidadehistorico = 0, capacidadehistorico = 20,quantidadehistoricocheck;
     int proximoIdbrinquedo = 1, proximoIdhistorico = 1;
     int idpaiatual = 1;
-    telaAtual tela = telamenu;
+    int quantidadepais = 0, capacidadepais = 10;
+    
+    
+    telaAtual tela = telalogin;
     brinquedo * brinquedos = alocarVetorBrinquedos(capacidade);
 
     if (brinquedos == NULL) {
@@ -40,6 +45,18 @@ void executarInterface(void){
         desalocarVetorBrinquedos(brinquedos);
         return;
     }
+    pai *pais = alocarVetorPais(capacidadepais);
+        if (pais == NULL) {
+            printf("Erro na alocacao dos pais\n");
+            desalocarVetorBrinquedos(brinquedos);
+            desalocarVetorHistorico(historicos);
+            return;
+        }
+
+    int brinquedopadrao = carregarBrinquedos(&brinquedos, &quantidade, &capacidade, ARQ_BRINQUEDOS);
+    int historicopadrao = carregarHistorico(&historicos, &quantidadehistorico, &capacidadehistorico, ARQ_HISTORICO);
+    int paispadrao = carregarPais(&pais, &quantidadepais, &capacidadepais, ARQ_PAIS);
+    printf("carregamento -> brinq:%d | hist:%d\n", brinquedopadrao, historicopadrao);
     InitWindow(800, 450, "Sistemas de troca de brinquedos");
     SetTargetFPS(60);
     
@@ -56,7 +73,23 @@ void executarInterface(void){
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        if(tela == telamenu){
+        if (tela == telalogin) {
+            GuiLabel((Rectangle){300, 60, 300, 24}, "Quem esta usando o sistema?");
+
+            if (quantidadepais == 0) {
+                GuiLabel((Rectangle){300, 120, 300, 24}, "Nenhum pai cadastrado.");
+            }
+
+            for (int i = 0; i < quantidadepais; i++) {
+                if (GuiButton((Rectangle){300, 100 + i * 50, 200, 40}, pais[i].nome)) {
+                    idpaiatual = pais[i].id_pai;
+                    tela = telamenu;
+                }
+            }
+        
+        }
+        
+        else if(tela == telamenu){
             GuiLabel((Rectangle){300, 80, 200, 24}, "Troca de brinquedos");
             if (GuiButton((Rectangle){300, 130, 200, 40}, "Cadastrar brinquedo")) {
             tela = telacadastro;
@@ -66,6 +99,13 @@ void executarInterface(void){
         }
             if (GuiButton((Rectangle){300, 250, 200, 40}, "Historico de brinquedos")) {
             tela = telahistorico;
+        }
+            int posicaopai = buscarPaiPorId(pais, quantidadepais, idpaiatual);
+        if (posicaopai != -1) {
+            GuiLabel((Rectangle){20, 20, 400, 24}, TextFormat("Usuario: %s", pais[posicaopai].nome));
+        }
+        if (GuiButton((Rectangle){600, 20, 150, 30}, "Trocar usuario")) {
+            tela = telalogin;
         }
         }
 
@@ -193,8 +233,11 @@ EndDrawing();
 
     
 
-    
+salvarBrinquedos(brinquedos, quantidade, ARQ_BRINQUEDOS);
+salvarHistorico(historicos, quantidadehistorico, ARQ_HISTORICO);
 
+
+desalocarVetorPais(pais);
 desalocarVetorBrinquedos(brinquedos);
 desalocarVetorHistorico(historicos);
 CloseWindow();
