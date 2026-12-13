@@ -55,7 +55,7 @@ int main(void) {
         strcpy(b1.condicao, "Seminovo");
         strcpy(b1.descricao, "Pista completa com 2 carrinhos.");
         b1.situacao = emprestado;
-        b1.matriz_brinquedo[1][3] = 1;
+        b1.matriz_disponibilidade_b[1][3] = 1;
 
         memset(&b2, 0, sizeof(brinquedo));
         b2.id_brinquedo = 102;
@@ -65,7 +65,7 @@ int main(void) {
         strcpy(b2.condicao, "Otimo estado");
         strcpy(b2.descricao, "Caixa original com manual e 350 pecas.");
         b2.situacao = disponivel;
-        b2.matriz_brinquedo[2][5] = 1;
+        b2.matriz_disponibilidade_b[2][5] = 1;
 
         cadastrarBrinquedo(&brinquedos, &qtdBrinq, &capBrinq, b1);
         cadastrarBrinquedo(&brinquedos, &qtdBrinq, &capBrinq, b2);
@@ -76,14 +76,14 @@ int main(void) {
         pr1.id_brinquedo = 101;
         pr1.id_pai_interessado = 2;
         pr1.id_pai_doador = 1;
-        strcpy(pr1.retirada_data, "10/12/2026");
+        strcpy(pr1.retirada_data, "10-12-2026");
         pr1.turno_retirada = tarde;
         pr1.turno_devolucao = tarde;
-        strcpy(pr1.devolucao_data, "17/12/2026");
+        strcpy(pr1.devolucao_data, "17-12-2026");
         strcpy(pr1.retirada_endereco, "Praca da Lagoa, Sao Luis");
         strcpy(pr1.devolucao_endereco, "Praca da Lagoa, Sao Luis");
         pr1.situacao = aceita;
-        pr1.id_proposta_mae = 0;
+        pr1.id_proposta = 0;
 
         cadastrarProposta(&propostas, &qtdProp, &capProp, pr1);
 
@@ -94,8 +94,8 @@ int main(void) {
         emp1.id_brinquedo = 101;
         emp1.id_pai_dono = 1;
         emp1.id_pai_interessado = 2;
-        strcpy(emp1.data_inicio, "10/12/2026");
-        strcpy(emp1.data_devolucao_prevista, "17/12/2026");
+        strcpy(emp1.data_inicio, "10-12-2026");
+        strcpy(emp1.data_devolucao_prevista, "17-12-2026");
         strcpy(emp1.data_devolucao_real, "");
         emp1.dias_atraso = 0;
         emp1.valor_cobranca = 0.0f;
@@ -106,13 +106,13 @@ int main(void) {
         historico h1, h2;
         memset(&h1, 0, sizeof(historico));
         h1.id_registro = 1;
-        strcpy(h1.data, "2026/12/08");
+        strcpy(h1.data, "2026-12-08");
         strcpy(h1.tipo_evento, "Cadastro");
         strcpy(h1.descricao, "Brinquedo Pista Hot Wheels cadastrado por Carlos Eduardo.");
 
         memset(&h2, 0, sizeof(historico));
         h2.id_registro = 2;
-        strcpy(h2.data, "2026/12/10");
+        strcpy(h2.data, "2026-12-10");
         strcpy(h2.tipo_evento, "Emprestimo");
         strcpy(h2.descricao, "Emprestimo 301 iniciado para Fernanda Lima.");
 
