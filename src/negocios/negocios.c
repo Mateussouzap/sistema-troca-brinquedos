@@ -105,14 +105,25 @@ void inicializarEmprestimo(emprestimo *e, const proposta *p, const char *data_in
     e->id_brinquedo = p->id_brinquedo;
     e->id_pai_dono = p->id_pai_doador;
     e->id_pai_interessado = p->id_pai_interessado;
-    strcpy(e->data_devolucao_prevista, p->devolucao_data);
-    strcpy(e->data_inicio, data_inicio);
+    snprintf(e->data_devolucao_prevista,  sizeof(e->data_devolucao_prevista), "%s", p->devolucao_data);
+    snprintf(e->data_inicio, sizeof(e->data_inicio), "%s",  data_inicio);
     e->data_devolucao_real[0] = '\0';
     e->dias_atraso = 0;
     e->valor_cobranca = 0;
     e->situacao = ativo;
 
     
+}
+
+void inicializarHistorico(historico *h, const char *data, const char *tipo_evento, 
+    const char *descricao){
+
+    h->id_registro = 1;
+    snprintf(h->data, sizeof(h->data), "%s", data);
+    snprintf(h->tipo_evento, sizeof(h->tipo_evento), "%s", tipo_evento);
+    snprintf(h->descricao, sizeof(h->descricao), "%s", descricao);
+
+
 }
 
 
@@ -529,14 +540,15 @@ int finalizaEmprestimo(emprestimo *e, brinquedo *b, int id_remetente, const char
     }
 
 
-    strcpy(e->data_devolucao_real,data_devolucao);
-    dias_atraso = calcularDiasAtraso(e->data_devolucao_prevista, e->data_devolucao_real);
+
+    dias_atraso = calcularDiasAtraso(e->data_devolucao_prevista, data_devolucao);
     if (dias_atraso == -1) {
         return -1;
     } else {
         e->valor_cobranca = calcularCobranca(dias_atraso);
     }
 
+    snprintf(e->data_devolucao_real, sizeof(e->data_devolucao_real), "%s", data_devolucao);
     e->dias_atraso = dias_atraso;
     e->situacao = devolvido;
     atualizarSituacaoBrinquedo(b, vetor_p, quantidade_p, vetor_e, quantidade_e);

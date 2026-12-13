@@ -291,3 +291,314 @@ void desalocarVetorHistorico(historico *vetor) {
         free(vetor);
     }
 }
+
+int salvarBrinquedos(const brinquedo *vetor, int quantidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "wb");
+
+    if (arq == NULL) {
+        return 0;
+    }
+
+    if (fwrite(&quantidade, sizeof(int), 1, arq) != 1) {
+        fclose(arq);
+        return 0;
+    }
+
+    if (quantidade > 0) {
+        if (fwrite(vetor, sizeof(brinquedo), (size_t)quantidade, arq) != (size_t)quantidade) {
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}
+
+int carregarBrinquedos(brinquedo **vetor, int *quantidade, int *capacidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "rb");
+
+    if (arq == NULL) {
+        *quantidade = 0;
+        return 0;
+    }
+
+    int qtdArquivo = 0;
+
+    if (fread(&qtdArquivo, sizeof(int), 1, arq) != 1 || qtdArquivo < 0) {
+        fclose(arq);
+        return -1;
+    }
+
+    if (qtdArquivo > *capacidade) {
+        brinquedo *tmp;
+        tmp = (brinquedo *) realloc(*vetor, (size_t)qtdArquivo * sizeof(brinquedo));
+
+        if (tmp == NULL) {
+            fclose(arq);
+            return -1;
+        }
+
+        *vetor = tmp;
+        *capacidade = qtdArquivo;
+    }
+
+    if (qtdArquivo > 0) {
+        if (fread(*vetor, sizeof(brinquedo), (size_t)qtdArquivo, arq) != (size_t) qtdArquivo) {
+            fclose(arq);
+            return -1;
+        }
+    }
+
+    *quantidade = qtdArquivo;
+    fclose(arq);
+    return 1;
+}
+
+int salvarPais(const pai *vetor, int quantidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "wb");
+
+    if (arq == NULL) {
+        return 0;
+    }
+
+    if (fwrite(&quantidade, sizeof(int), 1, arq) != 1) {
+        fclose(arq);
+        return 0;
+    }
+
+    if (quantidade > 0) {
+        if (fwrite(vetor, sizeof(pai), (size_t)quantidade, arq) != (size_t)quantidade) {
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}
+
+int carregarPais(pai **vetor, int *quantidade, int *capacidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "rb");
+
+    if (arq == NULL) {
+        *quantidade = 0;
+        return 0;
+    }
+
+    int qtdArquivo = 0;
+
+    if (fread(&qtdArquivo, sizeof(int), 1, arq) != 1 || qtdArquivo < 0) {
+        fclose(arq);
+        return -1;
+    }
+
+    if (qtdArquivo > *capacidade) {
+        pai *tmp = (pai *) realloc(*vetor, (size_t)qtdArquivo * sizeof(pai));
+
+        if (tmp == NULL) {
+            fclose(arq);
+            return -1;
+        }
+
+        *vetor = tmp;
+        *capacidade = qtdArquivo;
+    }
+
+    if (qtdArquivo > 0) {
+        if (fread(*vetor, sizeof(pai), (size_t)qtdArquivo, arq) != (size_t)qtdArquivo) {
+            fclose(arq);
+            return -1;
+        }
+    }
+
+    *quantidade = qtdArquivo;
+    fclose(arq);
+    return 1;
+}
+
+int salvarPropostas(const proposta *vetor, int quantidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "wb");
+
+    if (arq == NULL) {
+        return 0;
+    }
+
+    if (fwrite(&quantidade, sizeof(int), 1, arq) != 1) {
+        fclose(arq);
+        return 0;
+    }
+
+    if (quantidade > 0) {
+        if (fwrite(vetor, sizeof(proposta), (size_t)quantidade, arq) != (size_t)quantidade) {
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}
+
+int carregarPropostas(proposta **vetor, int *quantidade, int *capacidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "rb");
+
+    if (arq == NULL) {
+        *quantidade = 0;
+        return 0;
+    }
+
+    int qtdArquivo = 0;
+
+    if (fread(&qtdArquivo, sizeof(int), 1, arq) != 1 || qtdArquivo < 0) {
+        fclose(arq);
+        return -1;
+    }
+
+    if (qtdArquivo > *capacidade) {
+        proposta *tmp = (proposta *) realloc(*vetor, (size_t)qtdArquivo * sizeof(proposta));
+
+        if (tmp == NULL) {
+            fclose(arq);
+            return -1;
+        }
+
+        *vetor = tmp;
+        *capacidade = qtdArquivo;
+    }
+
+    if (qtdArquivo > 0) {
+        if (fread(*vetor, sizeof(proposta), (size_t)qtdArquivo, arq) != (size_t)qtdArquivo) {
+            fclose(arq);
+            return -1;
+        }
+    }
+
+    *quantidade = qtdArquivo;
+    fclose(arq);
+    return 1;
+}
+
+int salvarEmprestimos(const emprestimo *vetor, int quantidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "wb");
+
+    if (arq == NULL) {
+        return 0;
+    }
+
+    if (fwrite(&quantidade, sizeof(int), 1, arq) != 1) {
+        fclose(arq);
+        return 0;
+    }
+
+    if (quantidade > 0) {
+        if (fwrite(vetor, sizeof(emprestimo), (size_t)quantidade, arq) != (size_t)quantidade) {
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}
+
+int carregarEmprestimos(emprestimo **vetor, int *quantidade, int *capacidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "rb");
+
+    if (arq == NULL) {
+        *quantidade = 0;
+        return 0;
+    }
+
+    int qtdArquivo = 0;
+
+    if (fread(&qtdArquivo, sizeof(int), 1, arq) != 1 || qtdArquivo < 0) {
+        fclose(arq);
+        return -1;
+    }
+
+    if (qtdArquivo > *capacidade) {
+        emprestimo *tmp = (emprestimo *) realloc(*vetor, (size_t)qtdArquivo * sizeof(emprestimo));
+
+        if (tmp == NULL) {
+            fclose(arq);
+            return -1;
+        }
+
+        *vetor = tmp;
+        *capacidade = qtdArquivo;
+    }
+
+    if (qtdArquivo > 0) {
+        if (fread(*vetor, sizeof(emprestimo), (size_t)qtdArquivo, arq) != (size_t)qtdArquivo) {
+            fclose(arq);
+            return -1;
+        }
+    }
+
+    *quantidade = qtdArquivo;
+    fclose(arq);
+    return 1;
+}
+
+int salvarHistorico(const historico *vetor, int quantidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "wb");
+
+    if (arq == NULL) {
+        return 0;
+    }
+
+    if (fwrite(&quantidade, sizeof(int), 1, arq) != 1) {
+        fclose(arq);
+        return 0;
+    }
+
+    if (quantidade > 0) {
+        if (fwrite(vetor, sizeof(historico), (size_t)quantidade, arq) != (size_t)quantidade) {
+            fclose(arq);
+            return 0;
+        }
+    }
+
+    fclose(arq);
+    return 1;
+}
+
+int carregarHistorico(historico **vetor, int *quantidade, int *capacidade, const char *caminho) {
+    FILE *arq = fopen(caminho, "rb");
+
+    if (arq == NULL) {
+        *quantidade = 0;
+        return 0;
+    }
+
+    int qtdArquivo = 0;
+
+    if (fread(&qtdArquivo, sizeof(int), 1, arq) != 1 || qtdArquivo < 0) {
+        fclose(arq);
+        return -1;
+    }
+
+    if (qtdArquivo > *capacidade) {
+        historico *tmp = (historico *) realloc(*vetor, (size_t)qtdArquivo * sizeof(historico));
+
+        if (tmp == NULL) {
+            fclose(arq);
+            return -1;
+        }
+
+        *vetor = tmp;
+        *capacidade = qtdArquivo;
+    }
+
+    if (qtdArquivo > 0) {
+        if (fread(*vetor, sizeof(historico), (size_t)qtdArquivo, arq) != (size_t)qtdArquivo) {
+            fclose(arq);
+            return -1;
+        }
+    }
+
+    *quantidade = qtdArquivo;
+    fclose(arq);
+    return 1;
+}
