@@ -125,8 +125,6 @@ void executarInterface(void) {
     int paispadrao = carregarPais(&pais, &quantidadepais, &capacidadepais, ARQ_PAIS);
     int propostaspadrao = carregarPropostas(&propostas, &quantidadepropostas, &capacidadepropostas, ARQ_PROPOSTAS);
     int emprestimospadrao = carregarEmprestimos(&emprestimos, &quantidadeemprestimos, &capacidadeemprestimos, ARQ_EMPRESTIMOS);
-    printf("carregamento -> brinq:%d hist:%d pais:%d prop:%d emp:%d\n",
-           brinquedopadrao, historicopadrao, paispadrao, propostaspadrao, emprestimospadrao);
 
 
     int maior = 0;
@@ -251,13 +249,6 @@ void executarInterface(void) {
 
         else if (tela == telaemprestimos) {
             GuiLabel((Rectangle){20, 20, 360, 24}, "Emprestimos");
-            for (int j = 0; j < quantidadeemprestimos; j++) {
-                printf("  [j=%d] id=%d brinq=%d dono=%d int=%d sit=%d prev=%s\n",
-                       j, emprestimos[j].id_emprestimo, emprestimos[j].id_brinquedo,
-                       emprestimos[j].id_pai_dono, emprestimos[j].id_pai_interessado,
-                       emprestimos[j].situacao, emprestimos[j].data_devolucao_prevista);
-            }
-            fflush(stdout);
 
             int linha = 0;
             int achou = 0;
