@@ -15,7 +15,9 @@ typedef enum {
     telalogin,
     telacadastropai,
     telapropostas,
-    telapropostaspendentes
+    telapropostaspendentes,
+    teladevolucao,
+    telaemprestimos
 } telaAtual;
 
 
@@ -55,6 +57,8 @@ void executarInterface(void) {
     char msglistapropostas[120] = "";
     int turnoretidx = 0;
     int turnodevidx = 1;
+    char datadevolucaoreal[11] = "";
+    char msgdevolucao[160] = "";
 
 
     struct tm *tempo;
@@ -75,7 +79,7 @@ void executarInterface(void) {
 
 
     int proximoidbrinquedo = 1, proximoidhistorico = 1, proximoidemprestimo = 1;
-    int proximoidproposta = 1, proximoidpai = 1;
+    int proximoidproposta = 1, proximoidpai = 1, idemprestimoalvo = -1;
 
     int idpaiatual = 1;
     telaAtual tela = telalogin;
@@ -222,6 +226,7 @@ void executarInterface(void) {
             if (GuiButton((Rectangle){300, 240, 200, 40}, "Cadastrar pai")) {
                 if (nomepai[0] != '\0' && telefonepai[0] != '\0') {
                     pai novopai = {0};
+                    inicializarDisponibilidade(novopai.matriz_pai, 1);
                     quantidadepaischeck = quantidadepais;
                     novopai.id_pai = proximoidpai;
                     strcpy(novopai.nome, nomepai);
@@ -244,6 +249,172 @@ void executarInterface(void) {
             }
         }
 
+        else if (tela == telaemprestimos) {
+            GuiLabel((Rectangle){20, 20, 360, 24}, "Emprestimos");
+            printf("DEBUG telaemprestimos -> idpaiatual=%d | quantidadeemprestimos=%d\n",
+                   idpaiatual, quantidadeemprestimos);
+            for (int j = 0; j < quantidadeemprestimos; j++) {
+                printf("  [j=%d] id=%d brinq=%d dono=%d int=%d sit=%d prev=%s\n",
+                       j, emprestimos[j].id_emprestimo, emprestimos[j].id_brinquedo,
+                       emprestimos[j].id_pai_dono, emprestimos[j].id_pai_interessado,
+                       emprestimos[j].situacao, emprestimos[j].data_devolucao_prevista);
+            }
+            fflush(stdout);
+
+            int linha = 0;
+            int achou = 0;
+            for (int i = 0; i < quantidadeemprestimos; i++) {
+                if (emprestimos[i].id_pai_dono == idpaiatual || emprestimos[i].id_pai_interessado == idpaiatual) {
+                    achou = 1;
+                    int idxb = buscarBrinquedoPorId(brinquedos, quantidade, emprestimos[i].id_brinquedo);
+                    const char *nomeb = (idxb != -1) ? brinquedos[idxb].nome : "Brinquedo";
+                    const char *st = (emprestimos[i].situacao == ativo) ? "ativo" : "devolvido";
+
+                    GuiLabel((Rectangle){20, 65 + linha * 34, 470, 24},
+                             TextFormat("#%d - %s - %s (Prev: %s)",emprestimos[i].id_emprestimo, nomeb, st,emprestimos[i].data_devolucao_prevista));
+
+                    if (emprestimos[i].situacao == ativo) {
+                        if (GuiButton((Rectangle){500, 65 + linha * 34, 130, 26}, "Devolver")) {idemprestimoalvo = emprestimos[i].id_emprestimo;msgdevolucao[0] = '\0';
+
+                            time_t agora = time(NULL);
+                            tempo = localtime(&agora);
+                            strftime(datadevolucaoreal, sizeof(datadevolucaoreal), "%Y-%m-%d", tempo);
+
+                            tela = teladevolucao;
+                        }
+                    }
+                    linha++;
+                }
+            }
+
+            if (!achou) {
+                GuiLabel((Rectangle){20, 65, 320, 24}, "Nenhum emprestimo encontrado.");
+            }
+
+            if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
+                tela = telamenu;
+            }
+        }
+
+        else if (tela == teladevolucao) {
+            GuiLabel((Rectangle){20, 20, 360, 24}, "Devolucao e cobranca");
+
+            int idxemp = buscarEmprestimoPorId(emprestimos, quantidadeemprestimos, idemprestimoalvo);
+            if (idxemp == -1) {
+                GuiLabel((Rectangle){20, 65, 300, 24}, "Emprestimo nao encontrado.");
+            } else {
+                int idxb = buscarBrinquedoPorId(brinquedos, quantidade, emprestimos[idxemp].id_brinquedo);
+                int idxdoador = buscarPaiPorId(pais, quantidadepais, emprestimos[idxemp].id_pai_dono);
+                int idxint = buscarPaiPorId(pais, quantidadepais, emprestimos[idxemp].id_pai_interessado);
+
+                GuiLabel((Rectangle){20, 60, 540, 22},
+                         TextFormat("Emprestimo #%d | Brinquedo: %s | Situacao: %s",
+                                    emprestimos[idxemp].id_emprestimo,
+                                    idxb != -1 ? brinquedos[idxb].nome : "Desconhecido",
+                                    emprestimos[idxemp].situacao == ativo ? "ativo" : "devolvido"));
+
+                GuiLabel((Rectangle){20, 88, 540, 22},
+                         TextFormat("Dono: %s | Interessado: %s",
+                                    idxdoador != -1 ? pais[idxdoador].nome : "?",
+                                    idxint != -1 ? pais[idxint].nome : "?"));
+
+                GuiLabel((Rectangle){20, 116, 540, 22},
+                         TextFormat("Inicio: %s | Previsto: %s",
+                                    emprestimos[idxemp].data_inicio,
+                                    emprestimos[idxemp].data_devolucao_prevista));
+
+                GuiLabel((Rectangle){20, 152, 260, 20}, "Data devolucao (AAAA-MM-DD)");
+                if (GuiTextBox((Rectangle){20, 174, 180, 30}, datadevolucaoreal, 11, caixaAtiva == 14)) {
+                    caixaAtiva = 14;
+                }
+
+                if (emprestimos[idxemp].situacao == ativo) {
+                    if (GuiButton((Rectangle){20, 220, 190, 34}, "Confirmar devolucao")) {
+                        int err = finalizaEmprestimo(&emprestimos[idxemp],
+                                                     (idxb != -1) ? &brinquedos[idxb] : NULL,
+                                                     idpaiatual,
+                                                     datadevolucaoreal,
+                                                     propostas, quantidadepropostas,
+                                                     emprestimos, quantidadeemprestimos);
+
+                        if (err == 0) {
+                            int idxprop = buscarPropostaPorId(propostas, quantidadepropostas, emprestimos[idxemp].id_proposta);
+                            if (idxprop != -1 && idxb != -1) {
+                                int diaret = obterDiaSemana(propostas[idxprop].retirada_data);
+                                int diadev = obterDiaSemana(propostas[idxprop].devolucao_data);
+
+                                if (diaret != -1 && propostas[idxprop].turno_retirada != indefinido) {
+                                    liberarPeriodo(brinquedos[idxb].matriz_disponibilidade_b, propostas[idxprop].turno_retirada, diaret);
+                                    if (idxdoador != -1) liberarPeriodo(pais[idxdoador].matriz_pai, propostas[idxprop].turno_retirada, diaret);
+                                    if (idxint != -1) liberarPeriodo(pais[idxint].matriz_pai, propostas[idxprop].turno_retirada, diaret);
+                                }
+                                if (diadev != -1 && propostas[idxprop].turno_devolucao != indefinido) {
+                                    liberarPeriodo(brinquedos[idxb].matriz_disponibilidade_b, propostas[idxprop].turno_devolucao, diadev);
+                                    if (idxdoador != -1) liberarPeriodo(pais[idxdoador].matriz_pai, propostas[idxprop].turno_devolucao, diadev);
+                                    if (idxint != -1) liberarPeriodo(pais[idxint].matriz_pai, propostas[idxprop].turno_devolucao, diadev);
+                                }
+                            }
+
+                            historico nh = {0};
+                            time_t agora = time(NULL);
+                            tempo = localtime(&agora);
+                            strftime(data, sizeof(data), "%Y-%m-%d", tempo);
+                            quantidadehistoricocheck = quantidadehistorico;
+
+                            nh.id_registro = proximoidhistorico;
+                            strcpy(nh.data, data);
+                            strcpy(nh.tipo_evento, "Devolucao");
+                            snprintf(nh.descricao, sizeof(nh.descricao),
+                                     "Emprestimo #%d devolvido (%s) | Atraso: %d dia(s) | Cobranca: R$ %.2f",
+                                     emprestimos[idxemp].id_emprestimo,
+                                     emprestimos[idxemp].data_devolucao_real,
+                                     emprestimos[idxemp].dias_atraso,
+                                     emprestimos[idxemp].valor_cobranca);
+
+                            registrarHistorico(&historicos, &quantidadehistorico, &capacidadehistorico, nh);
+                            if (quantidadehistoricocheck < quantidadehistorico) {
+                                proximoidhistorico++;
+                            }
+
+                            salvarEmprestimos(emprestimos, quantidadeemprestimos, ARQ_EMPRESTIMOS);
+                            salvarBrinquedos(brinquedos, quantidade, ARQ_BRINQUEDOS);
+                            salvarPais(pais, quantidadepais, ARQ_PAIS);
+                            salvarHistorico(historicos, quantidadehistorico, ARQ_HISTORICO);
+
+                            snprintf(msgdevolucao, sizeof(msgdevolucao),
+                                     "Devolvido! Atraso: %d dia(s) | Cobranca: R$ %.2f",
+                                     emprestimos[idxemp].dias_atraso,
+                                     emprestimos[idxemp].valor_cobranca);
+                        } else if (err == 5) {
+                            strcpy(msgdevolucao, "Apenas o dono do brinquedo pode confirmar a devolucao.");
+                        } else if (err == 6 || err == 9) {
+                            strcpy(msgdevolucao, "Data invalida ou anterior ao inicio (use AAAA-MM-DD).");
+                        } else {
+                            snprintf(msgdevolucao, sizeof(msgdevolucao), "Nao foi possivel finalizar (erro %d).", err);
+                        }
+                    }
+                }
+
+                GuiLabel((Rectangle){20, 270, 560, 24},
+                         TextFormat("Data real: %s | Atraso: %d dia(s) | Cobranca: R$ %.2f",
+                                    emprestimos[idxemp].data_devolucao_real[0] != '\0' ? emprestimos[idxemp].data_devolucao_real : "-",
+                                    emprestimos[idxemp].dias_atraso,
+                                    emprestimos[idxemp].valor_cobranca));
+
+                if (msgdevolucao[0] != '\0') {
+                    GuiLabel((Rectangle){20, 302, 560, 24}, msgdevolucao);
+                }
+            }
+
+            if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
+                caixaAtiva = 0;
+                msgdevolucao[0] = '\0';
+                idemprestimoalvo = -1;
+                tela = telaemprestimos;
+            }
+        }
+
+
 
         else if (tela == telamenu) {
             GuiLabel((Rectangle){300, 80, 200, 24}, "Troca de brinquedos");
@@ -260,6 +431,11 @@ void executarInterface(void) {
                 msglistapropostas[0] = '\0';
                 tela = telapropostaspendentes;
             }
+                if (GuiButton((Rectangle){300, 370, 200, 35}, "Emprestimos")) {
+                msgdevolucao[0] = '\0';
+                tela = telaemprestimos;
+            }
+
 
             int posicaopai = buscarPaiPorId(pais, quantidadepais, idpaiatual);
             if (posicaopai != -1) {
@@ -301,19 +477,36 @@ void executarInterface(void) {
                     if (idpaiatual != propostas[i].id_ultimo_remetente) {
                         if (GuiButton((Rectangle){460, ylinha, 80, 24}, "Aceitar")) {
                             if (idxb != -1 && idxint != -1 && idxdoador != -1) {
-                                int err = aceitarProposta(&propostas[i], &brinquedos[idxb], &pais[idxdoador], &pais[idxint],propostas, quantidadepropostas,emprestimos, quantidadeemprestimos, idpaiatual);
+                                int err = aceitarProposta(&propostas[i], &brinquedos[idxb], &pais[idxdoador], &pais[idxint],
+                                                        propostas, quantidadepropostas, emprestimos, quantidadeemprestimos, idpaiatual);
                                 if (err == 0) {
                                     int diaret = obterDiaSemana(propostas[i].retirada_data);
                                     int diadev = obterDiaSemana(propostas[i].devolucao_data);
                                     if (diaret != -1) {
-                                        bloquearPeriodo(brinquedos[idxb].matriz_disponibilidade_b,propostas[i].turno_retirada, diaret);
-                                        bloquearPeriodo(pais[idxdoador].matriz_pai,propostas[i].turno_retirada, diaret);
-                                        bloquearPeriodo(pais[idxint].matriz_pai,propostas[i].turno_retirada, diaret);
+                                        bloquearPeriodo(brinquedos[idxb].matriz_disponibilidade_b, propostas[i].turno_retirada, diaret);
+                                        bloquearPeriodo(pais[idxdoador].matriz_pai, propostas[i].turno_retirada, diaret);
+                                        bloquearPeriodo(pais[idxint].matriz_pai, propostas[i].turno_retirada, diaret);
                                     }
                                     if (diadev != -1) {
-                                        bloquearPeriodo(brinquedos[idxb].matriz_disponibilidade_b,propostas[i].turno_devolucao, diadev);
-                                        bloquearPeriodo(pais[idxdoador].matriz_pai,propostas[i].turno_devolucao, diadev);
-                                        bloquearPeriodo(pais[idxint].matriz_pai,propostas[i].turno_devolucao, diadev);
+                                        bloquearPeriodo(brinquedos[idxb].matriz_disponibilidade_b, propostas[i].turno_devolucao, diadev);
+                                        bloquearPeriodo(pais[idxdoador].matriz_pai, propostas[i].turno_devolucao, diadev);
+                                        bloquearPeriodo(pais[idxint].matriz_pai, propostas[i].turno_devolucao, diadev);
+                                    }
+
+                                    emprestimo novoemp = {0};
+                                    /* efetivarEmprestimo exige id_remetente == dono; passa idpaiatual se for o dono, senao o dono */
+                                    int remetenteEmp = (idpaiatual == brinquedos[idxb].id_pai_dono) ? idpaiatual : brinquedos[idxb].id_pai_dono;
+                                    int errEmp = efetivarEmprestimo(&novoemp,&propostas[i],&brinquedos[idxb],emprestimos,quantidadeemprestimos,propostas[i].retirada_data,remetenteEmp);
+
+                                    if (errEmp == 0) {
+                                        novoemp.id_emprestimo = proximoidemprestimo;
+                                        int qtdEmpAntes = quantidadeemprestimos;
+                                        cadastrarEmprestimo(&emprestimos, &quantidadeemprestimos, &capacidadeemprestimos, novoemp);
+                                        if (quantidadeemprestimos > qtdEmpAntes) {
+                                            proximoidemprestimo++;
+                                        }
+                                        salvarEmprestimos(emprestimos, quantidadeemprestimos, ARQ_EMPRESTIMOS);
+                                        salvarBrinquedos(brinquedos, quantidade, ARQ_BRINQUEDOS);
                                     }
 
                                     historico nh = {0};
@@ -334,7 +527,7 @@ void executarInterface(void) {
                                         proximoidhistorico++;
                                     }
 
-                                    strcpy(msglistapropostas, "Proposta aceita");
+                                    strcpy(msglistapropostas, errEmp == 0 ? "Proposta aceita e emprestimo criado" : "Proposta aceita");
                                 } else {
                                     strcpy(msglistapropostas, "Erro ao aceitar proposta");
                                 }
@@ -540,14 +733,32 @@ void executarInterface(void) {
             GuiLabel((Rectangle){20, 240, 200, 20}, "Endereco devolucao");
             if (GuiTextBox((Rectangle){20, 262, 340, 28}, devolucaoendereco, 100, caixaAtiva == 13)) caixaAtiva = 13;
 
-           /* grade so de leitura: disponibilidade do brinquedo escolhido */
+  
             int idxbg = buscarBrinquedoPorId(brinquedos, quantidade, idbrinquedoalvo);
-
-            GuiLabel((Rectangle){415, 42, 370, 20}, "Disponibilidade do brinquedo (branco = livre)");
+            int idxint = buscarPaiPorId(pais, quantidadepais, idpaiatual);
+            int idxdoador = -1;
             if (idxbg != -1) {
-                desenhargrade(brinquedos[idxbg].matriz_disponibilidade_b, 470, 100, 45, 32, false);
+                idxdoador = buscarPaiPorId(pais, quantidadepais, brinquedos[idxbg].id_pai_dono);
             }
 
+            GuiLabel((Rectangle){415, 42, 370, 20}, "Disponibilidade conjunta (branco = livre)");
+            if (idxbg != -1 && idxint != -1 && idxdoador != -1) {
+                int gradeCombinada[LINHAS][COLUNAS];
+
+                for (int i = 0; i < LINHAS; i++) {
+                    for (int j = 0; j < COLUNAS; j++) {
+                        if (brinquedos[idxbg].matriz_disponibilidade_b[i][j] == 1 &&
+                            pais[idxint].matriz_pai[i][j] == 1 &&
+                            pais[idxdoador].matriz_pai[i][j] == 1) {
+                            gradeCombinada[i][j] = 1;
+                        } else {
+                            gradeCombinada[i][j] = 0;
+                        }
+                    }
+                }
+
+                desenhargrade(gradeCombinada, 470, 100, 45, 32, false);
+            }
 
             if (GuiButton((Rectangle){20, 310, 180, 35}, "Enviar proposta")) {
                 int diaret = obterDiaSemana(retiradadata);
@@ -562,9 +773,9 @@ void executarInterface(void) {
                     strcpy(msgproposta, "Proposta nao permitida.");
                 } else if (diaret == -1 || diadev == -1) {
                     strcpy(msgproposta, "Data invalida (use AAAA-MM-DD)");
-                } else if (brinquedos[idxbg].matriz_disponibilidade_b[turnoretidx][diaret] == 0) {
+                } else if (brinquedos[idxbg].matriz_disponibilidade_b[turnoretidx][diaret] == 0 || pais[idxint].matriz_pai[turnoretidx][diaret] == 0 || pais[idxdoador].matriz_pai[turnoretidx][diaret] == 0) {
                     strcpy(msgproposta, "Retirada em horario indisponivel");
-                } else if (brinquedos[idxbg].matriz_disponibilidade_b[turnodevidx][diadev] == 0) {
+                } else if (brinquedos[idxbg].matriz_disponibilidade_b[turnodevidx][diadev] == 0 || pais[idxint].matriz_pai[turnodevidx][diadev] == 0 || pais[idxdoador].matriz_pai[turnodevidx][diadev] == 0) {
                     strcpy(msgproposta, "Devolucao em horario indisponivel");
                 } else {
                     proposta ptemp = {0};
