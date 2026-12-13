@@ -35,7 +35,6 @@ int main(void) {
     printf("Status carregamento -> Pais:%d | Brinq:%d | Prop:%d | Emp:%d | Hist:%d\n",
            stPais, stBrinq, stProp, stEmp, stHist);
 
-    /* Zera o historico sem criar nenhum brinquedo ou outro registro */
     qtdHist = 0;
 
     int ok1 = salvarPais(pais, qtdPais, ARQ_PAIS);

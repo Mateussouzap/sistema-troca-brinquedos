@@ -494,7 +494,7 @@ void executarInterface(void) {
                                     }
 
                                     emprestimo novoemp = {0};
-                                    /* efetivarEmprestimo exige id_remetente == dono; passa idpaiatual se for o dono, senao o dono */
+
                                     int remetenteEmp = (idpaiatual == brinquedos[idxb].id_pai_dono) ? idpaiatual : brinquedos[idxb].id_pai_dono;
                                     int errEmp = efetivarEmprestimo(&novoemp,&propostas[i],&brinquedos[idxb],emprestimos,quantidadeemprestimos,propostas[i].retirada_data,remetenteEmp);
 
