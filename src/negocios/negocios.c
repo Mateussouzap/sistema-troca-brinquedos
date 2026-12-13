@@ -6,6 +6,18 @@
 #define LINHAS 3
 #define COLUNAS 7
 
+int validarVetor(const void *vetor, int quantidade){
+
+    if (quantidade < 0){
+        return 1;
+    } else if (vetor == NULL && quantidade > 0){
+        return 1;
+    }
+
+    return 0;
+
+}
+
 
 void traduzirMatriz(int turno, int dia){
 
@@ -105,14 +117,25 @@ void inicializarEmprestimo(emprestimo *e, const proposta *p, const char *data_in
     e->id_brinquedo = p->id_brinquedo;
     e->id_pai_dono = p->id_pai_doador;
     e->id_pai_interessado = p->id_pai_interessado;
-    strcpy(e->data_devolucao_prevista, p->devolucao_data);
-    strcpy(e->data_inicio, data_inicio);
+    snprintf(e->data_devolucao_prevista,  sizeof(e->data_devolucao_prevista), "%s", p->devolucao_data);
+    snprintf(e->data_inicio, sizeof(e->data_inicio), "%s",  data_inicio);
     e->data_devolucao_real[0] = '\0';
     e->dias_atraso = 0;
     e->valor_cobranca = 0;
     e->situacao = ativo;
 
     
+}
+
+void inicializarHistorico(historico *h, const char *data, const char *tipo_evento, 
+    const char *descricao){
+
+    h->id_registro = -1;
+    snprintf(h->data, sizeof(h->data), "%s", data);
+    snprintf(h->tipo_evento, sizeof(h->tipo_evento), "%s", tipo_evento);
+    snprintf(h->descricao, sizeof(h->descricao), "%s", descricao);
+
+
 }
 
 
@@ -281,9 +304,17 @@ int finalizarSolicitacao(proposta *p, brinquedo *b, pai *interessado, pai *doado
 }
 
 int aceitarProposta(proposta *p, brinquedo *b, pai *doador, pai *interessado,
-    const proposta *vetor, int quantidade, const emprestimo *emprestimos, int qtd_emprestimos, 
+    const proposta *vetor_p, int quantidade_p, const emprestimo *vetor_e, int quantidade_e, 
     int id_remetente){
+    
+    if (validarVetor(vetor_p, quantidade_p) == 1) {
+        return -1;
+    }
+    if (validarVetor(vetor_e, quantidade_e) == 1){
+        return -1;
+    }
 
+    
     if (p==NULL) {
         return 1; // Erro: Proposta inválida.
     } else 
@@ -302,7 +333,7 @@ int aceitarProposta(proposta *p, brinquedo *b, pai *doador, pai *interessado,
     if (doador->id_pai != b->id_pai_dono) {
         return 6; // Erro: ID_Pai doador desconhecido.
     } else 
-    if (verificarConflitoReserva(p, vetor, quantidade, emprestimos, qtd_emprestimos) == 1) {
+    if (verificarConflitoReserva(p, vetor_p, quantidade_p, vetor_e, quantidade_e) == 1) {
         return 7; // Erro: Conflito entre reservas.
     }
 
@@ -329,6 +360,10 @@ int recusarProposta(proposta *p, brinquedo *b, pai *doador, pai *interessado,
     const proposta *vetor, int quantidade, int id_remetente){
 
     int propostas_pendentes = 0;
+
+    if (validarVetor(vetor, quantidade) == 1) {
+        return -1;
+    }
 
     if (p==NULL) {
         return 1; // Erro: Proposta inválida.
@@ -457,7 +492,10 @@ int contraproposta(proposta *p, proposta nova, brinquedo *b, pai *interessado, p
 int efetivarEmprestimo(emprestimo *e, const proposta *p, brinquedo *b, const emprestimo *vetor, 
     int quantidade, const char *data_inicio, int id_remetente){
     
-    //validações
+    if (validarVetor(vetor, quantidade) == 1) {
+        return -1;
+    }
+
 
     if (e==NULL){
         return 1; // Erro: Empréstimo inválido.
@@ -505,6 +543,12 @@ int finalizaEmprestimo(emprestimo *e, brinquedo *b, int id_remetente, const char
 
     int dias_atraso;
 
+    if (validarVetor(vetor_p, quantidade_p) == 1) {
+        return -1;
+    }
+    if (validarVetor(vetor_e, quantidade_e) == 1){
+        return -1;
+    }
 
     if (e==NULL || e->situacao != ativo){
         return 1; // Erro: Empréstimo inválido.
@@ -529,14 +573,15 @@ int finalizaEmprestimo(emprestimo *e, brinquedo *b, int id_remetente, const char
     }
 
 
-    strcpy(e->data_devolucao_real,data_devolucao);
-    dias_atraso = calcularDiasAtraso(e->data_devolucao_prevista, e->data_devolucao_real);
+
+    dias_atraso = calcularDiasAtraso(e->data_devolucao_prevista, data_devolucao);
     if (dias_atraso == -1) {
         return -1;
     } else {
         e->valor_cobranca = calcularCobranca(dias_atraso);
     }
 
+    snprintf(e->data_devolucao_real, sizeof(e->data_devolucao_real), "%s", data_devolucao);
     e->dias_atraso = dias_atraso;
     e->situacao = devolvido;
     atualizarSituacaoBrinquedo(b, vetor_p, quantidade_p, vetor_e, quantidade_e);

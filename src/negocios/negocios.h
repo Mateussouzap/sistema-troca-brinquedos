@@ -46,4 +46,8 @@ int calcularDiasAtraso(const char *data_prevista, const char *data_real);
 
 float calcularCobranca(int quantidade_dias);
 
+void inicializarHistorico(historico *h, const char *data, const char *tipo_evento, const char *descricao);
+
+int validarVetor(const void *vetor, int quantidade);
+
 #endif
