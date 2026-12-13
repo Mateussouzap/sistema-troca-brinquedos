@@ -251,8 +251,6 @@ void executarInterface(void) {
 
         else if (tela == telaemprestimos) {
             GuiLabel((Rectangle){20, 20, 360, 24}, "Emprestimos");
-            printf("DEBUG telaemprestimos -> idpaiatual=%d | quantidadeemprestimos=%d\n",
-                   idpaiatual, quantidadeemprestimos);
             for (int j = 0; j < quantidadeemprestimos; j++) {
                 printf("  [j=%d] id=%d brinq=%d dono=%d int=%d sit=%d prev=%s\n",
                        j, emprestimos[j].id_emprestimo, emprestimos[j].id_brinquedo,
@@ -271,7 +269,7 @@ void executarInterface(void) {
                     const char *st = (emprestimos[i].situacao == ativo) ? "ativo" : "devolvido";
 
                     GuiLabel((Rectangle){20, 65 + linha * 34, 470, 24},
-                             TextFormat("#%d - %s - %s (Prev: %s)",emprestimos[i].id_emprestimo, nomeb, st,emprestimos[i].data_devolucao_prevista));
+                             TextFormat("%d - %s - %s (Prev: %s)",emprestimos[i].id_emprestimo, nomeb, st,emprestimos[i].data_devolucao_prevista));
 
                     if (emprestimos[i].situacao == ativo) {
                         if (GuiButton((Rectangle){500, 65 + linha * 34, 130, 26}, "Devolver")) {idemprestimoalvo = emprestimos[i].id_emprestimo;msgdevolucao[0] = '\0';
@@ -308,7 +306,7 @@ void executarInterface(void) {
                 int idxint = buscarPaiPorId(pais, quantidadepais, emprestimos[idxemp].id_pai_interessado);
 
                 GuiLabel((Rectangle){20, 60, 540, 22},
-                         TextFormat("Emprestimo #%d | Brinquedo: %s | Situacao: %s",
+                         TextFormat("Emprestimo %d | Brinquedo: %s | Situacao: %s",
                                     emprestimos[idxemp].id_emprestimo,
                                     idxb != -1 ? brinquedos[idxb].nome : "Desconhecido",
                                     emprestimos[idxemp].situacao == ativo ? "ativo" : "devolvido"));
@@ -330,12 +328,7 @@ void executarInterface(void) {
 
                 if (emprestimos[idxemp].situacao == ativo) {
                     if (GuiButton((Rectangle){20, 220, 190, 34}, "Confirmar devolucao")) {
-                        int err = finalizaEmprestimo(&emprestimos[idxemp],
-                                                     (idxb != -1) ? &brinquedos[idxb] : NULL,
-                                                     idpaiatual,
-                                                     datadevolucaoreal,
-                                                     propostas, quantidadepropostas,
-                                                     emprestimos, quantidadeemprestimos);
+                        int err = finalizaEmprestimo(&emprestimos[idxemp],(idxb != -1) ? &brinquedos[idxb] : NULL,idpaiatual,datadevolucaoreal,propostas, quantidadepropostas,emprestimos, quantidadeemprestimos);
 
                         if (err == 0) {
                             int idxprop = buscarPropostaPorId(propostas, quantidadepropostas, emprestimos[idxemp].id_proposta);
@@ -365,7 +358,7 @@ void executarInterface(void) {
                             strcpy(nh.data, data);
                             strcpy(nh.tipo_evento, "Devolucao");
                             snprintf(nh.descricao, sizeof(nh.descricao),
-                                     "Emprestimo #%d devolvido (%s) | Atraso: %d dia(s) | Cobranca: R$ %.2f",
+                                     "Emprestimo %d devolvido (%s) | Atraso: %d dia(s) | Cobranca: R$ %.2f",
                                      emprestimos[idxemp].id_emprestimo,
                                      emprestimos[idxemp].data_devolucao_real,
                                      emprestimos[idxemp].dias_atraso,
@@ -396,10 +389,7 @@ void executarInterface(void) {
                 }
 
                 GuiLabel((Rectangle){20, 270, 560, 24},
-                         TextFormat("Data real: %s | Atraso: %d dia(s) | Cobranca: R$ %.2f",
-                                    emprestimos[idxemp].data_devolucao_real[0] != '\0' ? emprestimos[idxemp].data_devolucao_real : "-",
-                                    emprestimos[idxemp].dias_atraso,
-                                    emprestimos[idxemp].valor_cobranca));
+                         TextFormat("Atraso: %d dia(s) | Cobranca: R$ %.2f",emprestimos[idxemp].dias_atraso,emprestimos[idxemp].valor_cobranca));
 
                 if (msgdevolucao[0] != '\0') {
                     GuiLabel((Rectangle){20, 302, 560, 24}, msgdevolucao);
@@ -849,11 +839,19 @@ void executarInterface(void) {
             if (GuiButton((Rectangle){600, 400, 150, 30}, "Voltar")) {
                 tela = telamenu;
             }
-            for (int i = 0; i < quantidadehistorico; i++) {
-                GuiLabel((Rectangle){20, 100 + i * 30, 740, 24},
-                         TextFormat("%d - %s - %s - %s", historicos[i].id_registro, historicos[i].data,
-                                    historicos[i].tipo_evento, historicos[i].descricao));
+            int inicio = 0;
+            if (quantidadehistorico > 10) {
+                inicio = quantidadehistorico - 10;
             }
+
+            GuiLabel((Rectangle){20, 60, 500, 24},
+            TextFormat("Ultimos registros (total: %d)", quantidadehistorico));
+
+            for (int i = inicio; i < quantidadehistorico; i++) {
+                GuiLabel((Rectangle){20, 100 + (i - inicio) * 30, 740, 24},
+                        TextFormat("%d - %s - %s - %s", historicos[i].id_registro, historicos[i].data,
+                                    historicos[i].tipo_evento, historicos[i].descricao));
+}
         }
 
         EndDrawing();
